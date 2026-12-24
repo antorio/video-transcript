@@ -11,6 +11,10 @@
   --track: #cddad7;
   --wrong: #a8321f;
   --inset: 16px; /* from the edge of every box to the words in it */
+  /* Words above, below or beside a box with round corners start this much further in than the box does.
+     On the same line they seem to stick out, because the eye sees the weight of the letters and not the edge.
+     Boxes and lines stay on the edge of the page, and only words move. */
+  --word: 5px;
   color-scheme: light;
   overflow-y: scroll; /* nothing moves aside when the list gets longer than the window */
   font:
@@ -154,6 +158,13 @@ header {
   align-items: baseline;
   justify-content: space-between;
 }
+header,
+.settings label > span,
+.list > .plain,
+main > :is(h1, p, .back),
+dialog > :is(h2, p, ol, .account) {
+  margin-inline: var(--word);
+}
 
 /* Where the videos come from, and the settings below them in the same three columns */
 .sources,
@@ -196,7 +207,7 @@ button.source {
   gap: 16px 24px;
   align-items: center;
   margin-top: 28px;
-  padding: 16px var(--inset);
+  padding: calc(var(--inset) - var(--word));
   border: 1px solid transparent; /* the boxes above have one too */
   border-radius: 6px;
   background: var(--wash);
@@ -206,6 +217,7 @@ button.source {
   display: grid;
   gap: 13px;
   min-width: 0;
+  margin-left: var(--word);
   overflow-wrap: anywhere;
 }
 .current {
@@ -243,7 +255,7 @@ button.source {
   display: flex;
   flex-wrap: wrap;
   gap: 0 20px;
-  margin-right: 12px;
+  margin: 0 12px 0 var(--word);
 }
 .tabs button {
   position: relative;
@@ -282,10 +294,10 @@ button.source {
 .videos li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, auto);
-  gap: 4px 24px;
+  gap: 4px 16px;
   align-items: center;
   min-height: 64px;
-  padding: 14px 0;
+  padding: 14px 0 14px var(--word);
   border-bottom: 1px solid var(--line);
   /* Thousands of rows: only those in view are laid out. */
   content-visibility: auto;
@@ -321,6 +333,7 @@ button.source {
   text-align: center;
 }
 .says > .plain {
+  padding-right: var(--word);
   text-align: right;
 }
 /* Quieter than reading and trying again. */
@@ -333,7 +346,7 @@ button.faint:hover {
   text-decoration-color: currentcolor;
 }
 .nothing {
-  padding: 20px 0;
+  padding: 20px var(--word);
 }
 
 /* One transcript */
@@ -341,8 +354,8 @@ button.faint:hover {
   display: inline-block;
   margin-bottom: 16px;
 }
-.files {
-  margin: 8px 0 24px;
+main > .files {
+  margin-block: 8px 24px;
 }
 .reading {
   display: grid;
@@ -375,7 +388,7 @@ video {
   display: grid;
   grid-template-columns: 64px 1fr;
   gap: 0 16px;
-  margin: 0 -12px;
+  margin: 0 calc(var(--word) - 12px);
   padding: 9px 12px;
   border-radius: 6px;
 }
@@ -427,7 +440,7 @@ dialog ol {
 dialog input[type="file"] {
   display: block;
   max-width: 100%;
-  margin-top: 8px;
+  margin: 8px 0 0 calc(-1 * var(--word));
 }
 ::file-selector-button {
   height: 40px;
@@ -448,7 +461,7 @@ dialog footer {
   justify-content: flex-end;
 }
 dialog footer > span {
-  margin-right: auto;
+  margin: 0 auto 0 var(--word);
 }
 .account {
   display: flex;
@@ -458,7 +471,7 @@ dialog footer > span {
   justify-content: space-between;
 }
 nav {
-  padding-bottom: 12px;
+  padding: 0 var(--word) 12px;
   border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
@@ -483,8 +496,11 @@ nav button.plain {
   gap: 12px;
   align-items: center;
   min-height: 44px;
-  padding: 8px 0;
+  padding: 8px var(--word);
   overflow-wrap: anywhere;
+}
+.files-list input {
+  margin-left: calc(-1 * var(--word));
 }
 .files-list li + li {
   border-top: 1px solid var(--line);
@@ -548,7 +564,7 @@ button.folder {
   .videos li {
     grid-template-columns: 1fr;
     gap: 14px;
-    padding: 18px 0;
+    padding-block: 18px;
   }
   .says {
     flex-wrap: wrap;
@@ -558,6 +574,9 @@ button.folder {
   }
   .says > .wrong {
     flex-basis: 100%;
+  }
+  .says > button:not(.plain) {
+    margin-left: calc(-1 * var(--word));
   }
   .row {
     grid-template-columns: 1fr;
