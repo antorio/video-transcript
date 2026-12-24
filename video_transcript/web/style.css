@@ -8,10 +8,11 @@
   --accent: #00695c;
   --accent-dark: #004f45;
   --accent-wash: #dff0ec;
-  --speech: #b4c4c0;
+  --track: #cddad7;
   --wrong: #a8321f;
+  --inset: 16px; /* from the edge of every box to the words in it */
   color-scheme: light;
-  scrollbar-gutter: stable;
+  overflow-y: scroll; /* nothing moves aside when the list gets longer than the window */
   font:
     16px/1.5 "Segoe UI Variable Text",
     "Segoe UI",
@@ -63,9 +64,21 @@ input {
   font: inherit;
   color: inherit;
 }
+/* Without the empty room above and below the letters, words sit in the middle of a box for the eye as well. */
+button,
+.button,
+.source > *,
+.settings label > span,
+.now p,
+.videos li span,
+.says > .plain {
+  text-box: trim-both cap alphabetic;
+}
 button,
 .button {
-  padding: 7px 16px;
+  height: 40px;
+  padding: 0 var(--inset);
+  align-content: center;
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--paper);
@@ -94,11 +107,13 @@ button.main:hover {
 }
 /* A button that is no more than a word in a line of text. */
 button.plain {
+  height: auto;
   padding: 0;
   border: 0;
   background: none;
   font-weight: 400;
   color: var(--accent);
+  text-box: normal;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -110,13 +125,19 @@ input:not([type="checkbox"], [type="file"]),
 select {
   width: 100%;
   height: 40px;
-  padding: 0 12px;
+  padding: 0 var(--inset);
   border: 1px solid var(--edge);
   border-radius: 6px;
   background: var(--paper);
+  text-overflow: ellipsis;
 }
+/* Its own arrow, because that of the browser moves the words away from where they are in other boxes. */
 select {
-  padding-right: 8px;
+  appearance: none;
+  padding-right: 40px;
+  background: var(--paper)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2317211f' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right var(--inset) center;
 }
 input[type="checkbox"] {
   flex: none;
@@ -134,17 +155,20 @@ header {
   justify-content: space-between;
 }
 
-/* Where the videos come from */
-.sources {
+/* Where the videos come from, and the settings below them in the same three columns */
+.sources,
+.settings {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 24px;
 }
 button.source {
   display: grid;
+  gap: 13px;
   align-content: start;
-  padding: 14px 16px;
+  height: auto;
+  padding: 19px var(--inset);
   font-weight: 400;
   color: var(--quiet);
   text-align: left;
@@ -156,29 +180,31 @@ button.source {
 }
 
 .settings {
-  display: grid;
-  grid-template-columns: 200px 260px 1fr;
-  gap: 8px 12px;
-  margin-top: 20px;
+  gap: 20px 12px;
+  align-items: end; /* the fields stay on one line when a name takes two */
+  margin-top: 28px;
 }
 .settings label > span {
   display: block;
-  margin-bottom: 4px;
+  margin-bottom: 11px;
 }
 
 /* The video that is worked on */
 .now {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 12px 24px;
+  gap: 16px 24px;
   align-items: center;
   margin-top: 28px;
-  padding: 16px;
-  border-radius: 8px;
+  padding: 16px var(--inset);
+  border: 1px solid transparent; /* the boxes above have one too */
+  border-radius: 6px;
   background: var(--wash);
   font-variant-numeric: tabular-nums;
 }
-.now > div {
+.now > div:first-child {
+  display: grid;
+  gap: 13px;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -186,13 +212,16 @@ button.source {
   font-size: 1.125rem;
   font-weight: 600;
 }
-.strip {
-  display: block;
+.bar {
   grid-column: 1 / -1;
-  width: 100%;
-  height: 36px;
-  border-block: 1px solid var(--line);
-  background: var(--paper);
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--track);
+}
+.bar > div {
+  height: 100%;
+  background: var(--accent);
 }
 
 /* The list */
@@ -206,24 +235,38 @@ button.source {
   align-items: center;
 }
 .head input[type="search"] {
-  flex: 1 1 200px;
+  flex: 1 1 160px;
   width: auto;
 }
+/* Words without a box, so the first one starts where the names below it start. */
 .tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 0 20px;
+  margin-right: 12px;
 }
 .tabs button {
-  padding: 7px 12px;
-  border-color: transparent;
-  font-weight: 400;
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+}
+.tabs button:hover {
+  color: var(--accent);
 }
 .tabs button[aria-pressed="true"] {
-  background: var(--accent-wash);
-  font-weight: 600;
+  color: var(--ink);
+}
+.tabs button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 4px;
+  height: 2px;
+  background: var(--accent);
 }
 .tabs span {
+  font-weight: 400;
   color: var(--quiet);
   font-variant-numeric: tabular-nums;
 }
@@ -241,15 +284,16 @@ button.source {
   grid-template-columns: minmax(0, 1fr) minmax(0, auto);
   gap: 4px 24px;
   align-items: center;
-  min-height: 60px;
-  padding: 8px 0;
+  min-height: 64px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
   /* Thousands of rows: only those in view are laid out. */
   content-visibility: auto;
-  contain-intrinsic-size: auto 60px;
+  contain-intrinsic-size: auto 64px;
 }
 .videos li > :first-child {
   display: grid;
+  gap: 12px;
   overflow-wrap: anywhere;
 }
 .name {
@@ -266,6 +310,27 @@ button.source {
 }
 .says > :is(button, a) {
   flex: none;
+}
+/* As high as its words, so a button does not make its row higher than the others. */
+.says > :is(button:not(.plain), a) {
+  margin-block: -3px;
+}
+/* One column for the last word or button of every row, so what stands before it ends on one line as well. */
+.says > :last-child {
+  min-width: 80px;
+  text-align: center;
+}
+.says > .plain {
+  text-align: right;
+}
+/* Quieter than reading and trying again. */
+button.faint {
+  color: var(--quiet);
+  text-decoration-color: var(--line);
+}
+button.faint:hover {
+  color: var(--accent);
+  text-decoration-color: currentcolor;
 }
 .nothing {
   padding: 20px 0;
@@ -296,6 +361,7 @@ aside {
   position: sticky;
   top: 24px;
   align-self: start;
+  margin-top: 15px; /* the picture starts where the letters beside it start */
 }
 video {
   display: block;
@@ -361,7 +427,18 @@ dialog ol {
 dialog input[type="file"] {
   display: block;
   max-width: 100%;
-  margin-top: 6px;
+  margin-top: 8px;
+}
+::file-selector-button {
+  height: 40px;
+  margin-right: 12px;
+  padding: 0 var(--inset);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
 }
 dialog footer {
   display: flex;
@@ -381,26 +458,32 @@ dialog footer > span {
   justify-content: space-between;
 }
 nav {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
   overflow-wrap: anywhere;
 }
 nav button.plain {
   white-space: normal;
 }
+/* Wider than what is in it, so the outline of what has the focus is not cut off. */
 .files-list {
   flex: 1 1 360px;
   min-height: 120px;
-  margin: 0;
-  padding: 0;
+  margin: -16px -6px;
+  padding: 0 6px;
   overflow: auto;
-  border-block: 1px solid var(--line);
   list-style: none;
+}
+.files-list + footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 .files-list li {
   display: flex;
   gap: 12px;
   align-items: center;
   min-height: 44px;
-  padding: 8px 4px;
+  padding: 8px 0;
   overflow-wrap: anywhere;
 }
 .files-list li + li {
@@ -436,12 +519,6 @@ button.folder {
 }
 
 @media (max-width: 860px) {
-  .settings {
-    grid-template-columns: 1fr 1fr;
-  }
-  .settings label:nth-child(3) {
-    grid-column: 1 / -1;
-  }
   .with-video .reading {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -450,6 +527,7 @@ button.folder {
     top: 0;
     z-index: 1;
     order: -1;
+    margin-top: 0;
     padding: 8px 0;
     background: var(--paper);
   }
@@ -457,18 +535,29 @@ button.folder {
     max-height: 34vh;
   }
 }
+@media (max-width: 740px) {
+  .sources,
+  .settings {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 600px) {
   main {
     padding: 24px 16px 48px;
   }
-  .sources,
-  .settings,
   .videos li {
     grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px 0;
   }
   .says {
-    justify-content: flex-start;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    max-width: none;
     text-align: left;
+  }
+  .says > .wrong {
+    flex-basis: 100%;
   }
   .row {
     grid-template-columns: 1fr;

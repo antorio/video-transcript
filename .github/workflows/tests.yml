@@ -21,10 +21,11 @@ jobs:
       - name: start.bat installs and opens the app
         shell: pwsh
         run: |
-          Start-Process cmd -ArgumentList '/c', 'start.bat > start.log 2>&1'
+          $app = Start-Process cmd -ArgumentList '/c', 'start.bat > start.log 2>&1' -PassThru
           foreach ($i in 1..120) {
             Start-Sleep 3
-            try { $state = Invoke-RestMethod http://127.0.0.1:8420/api/state } catch { continue }
+            if ($app.HasExited) { break }
+            try { $state = Invoke-RestMethod http://127.0.0.1:8420/api/state -TimeoutSec 3 } catch { continue }
             if ($state.device -or $state.reason) { break }
           }
           Get-Content start.log

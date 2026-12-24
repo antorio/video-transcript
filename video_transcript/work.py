@@ -298,7 +298,7 @@ class Work:
         with self.changed:
             self.ready.pop(item_id, None)
 
-    def show(self, item_id: str, step: str, done: float = 0, total: float = 0, **more) -> None:
+    def show(self, item_id: str, step: str, done: float = 0, total: float = 0) -> None:
         """Tells the page how far a video is. Also where work on it waits during a pause, and ends when it is taken out."""
         with self.changed:
             while not self.running and item_id in self.items:
@@ -308,7 +308,7 @@ class Work:
             if item_id not in self.items:
                 raise Cancelled
             if item_id == self.current:
-                self.step = {"step": step, "done": done, "total": total, **more}
+                self.step = {"step": step, "done": done, "total": total}
 
     def prepare(self, item: dict):
         """The sound of a video, and where people speak in it."""
@@ -349,7 +349,7 @@ class Work:
         with self.changed:
             settings = dict(self.settings)
         clips = [sound[round(a * SAMPLE_RATE) : round(b * SAMPLE_RATE)] for a, b in pieces]
-        language, found = self.listen(item, clips, pieces, settings)
+        language, found = self.listen(item, clips, settings)
         self.forget(item["id"])
         seconds = round(len(sound) / SAMPLE_RATE, 1)
         rows = [
@@ -365,14 +365,13 @@ class Work:
         self.store.write(item, transcript)
         return seconds
 
-    def listen(self, item: dict, clips: list, pieces: list, settings: dict) -> tuple[str, list]:
+    def listen(self, item: dict, clips: list, settings: dict) -> tuple[str, list]:
         best, sure = [None] * len(clips), [False] * len(clips)
         batch = self.engine.batch
         language = settings["language"]
 
         def tell():
-            strip = [[round(a, 1), round(b, 1), int(ok)] for (a, b), ok in zip(pieces, sure, strict=True)]
-            self.show(item["id"], "text", sum(sure), len(clips), pieces=strip)
+            self.show(item["id"], "text", sum(sure), len(clips))
 
         def ask(todo: list[int], action):
             """Runs the model on the first pieces of `todo`, on fewer when they do not fit."""

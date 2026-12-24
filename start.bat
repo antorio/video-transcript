@@ -10,6 +10,8 @@ set UV_PYTHON_PREFERENCE=only-managed
 
 if exist .tools\uv.exe goto :ready
 echo Menyiapkan app untuk pertama kali. Butuh internet dan beberapa menit.
+rem Started from a newer PowerShell, the one of Windows would look for its commands in the wrong place.
+set PSModulePath=
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\get-uv.ps1
 if errorlevel 1 goto :failed
 

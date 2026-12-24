@@ -33,8 +33,10 @@ const MODELS = {
 const FILTERS = { "": "Semua", waiting: "Menunggu", done: "Selesai", failed: "Gagal" };
 const view = { filter: "", search: "" }; // kept while the page is open, also after reading a transcript
 
+const percent = ({ done, total }) => (total ? Math.floor((done / total) * 100) : 0);
+
 function stepName({ step, done, total }) {
-  const part = total ? ` ${number((done / total) * 100)}%` : "";
+  const part = total ? ` ${percent({ done, total })}%` : "";
   const names = {
     download: "Mengunduh dari Google Drive",
     audio: "Membuka suara",
@@ -44,27 +46,6 @@ function stepName({ step, done, total }) {
     text: "Mentranskrip",
   };
   return step ? `${names[step]}${part}` : "Menyiapkan";
-}
-
-/** The current video from start to end: where people speak, and which parts already have their text. */
-function drawStrip(canvas, step, color) {
-  const { width, height } = canvas.getBoundingClientRect();
-  const sharp = devicePixelRatio || 1;
-  canvas.width = Math.round(width * sharp);
-  canvas.height = Math.round(height * sharp);
-  const paint = canvas.getContext("2d");
-  paint.scale(sharp, sharp);
-  if (step.pieces?.length) {
-    const end = step.pieces.at(-1)[1];
-    for (const [from, to, ready] of step.pieces) {
-      paint.fillStyle = ready ? color.done : color.todo;
-      const x = (from / end) * width;
-      paint.fillRect(x, 0, Math.max(1, (to / end) * width - x - 1), height);
-    }
-  } else if (step.total) {
-    paint.fillStyle = color.done;
-    paint.fillRect(0, 0, (step.done / step.total) * width, height);
-  }
 }
 
 async function listPage() {
@@ -96,7 +77,7 @@ async function listPage() {
     say(added ? `${number(added)} video ditambahkan. ${already}` : already);
     show(await api("state"));
   }
-  const source = (name, text, onclick) => el("button", { className: "source", onclick }, el("strong", { textContent: name }), text);
+  const source = (name, text, onclick) => el("button", { className: "source", onclick }, el("strong", { textContent: name }), el("span", { textContent: text }));
   const sources = el(
     "div",
     { className: "sources" },
@@ -118,7 +99,7 @@ async function listPage() {
   };
   const language = select(LANGUAGES, "language");
   const model = select(MODELS, "model");
-  const hint = el("input", { maxLength: 300, placeholder: "Misalnya nama pembicara, tempat, atau merek" });
+  const hint = el("input", { maxLength: 300, placeholder: "Misalnya nama orang, tempat, merek" });
   hint.onchange = () => set({ hint: hint.value });
   const field = (name, input) => el("label", {}, el("span", { textContent: name }), input);
   const settings = el(
@@ -134,13 +115,11 @@ async function listPage() {
   const device = el("p", { className: "quiet device" });
   const title = el("p", { className: "current" });
   const doing = el("p", { className: "quiet" });
-  const strip = el("canvas", { className: "strip" });
-  strip.setAttribute("role", "progressbar");
+  const bar = el("div", { className: "bar" }, el("div"));
+  bar.setAttribute("role", "progressbar");
   const go = el("button", { className: "main", textContent: "Start Transcribing", onclick: change("start") });
   const stop = el("button", { textContent: "Pause", onclick: change("pause") });
-  const now = el("section", { className: "now" }, el("div", {}, title, doing), go, stop, strip);
-  const colors = getComputedStyle(document.documentElement);
-  const color = { done: colors.getPropertyValue("--accent"), todo: colors.getPropertyValue("--speech") };
+  const now = el("section", { className: "now" }, el("div", {}, title, doing), go, stop, bar);
 
   function drawNow() {
     const waiting = items.filter((item) => item.state === "waiting");
@@ -157,17 +136,17 @@ async function listPage() {
     doing.textContent =
       state.reason ?? (current ? `${state.running ? stepName(state.step) : "Di-pause"}. Sisa ${many}${left}.` : "");
     doing.hidden = !doing.textContent;
-    strip.hidden = !current;
+    bar.hidden = !current;
     if (current) {
-      strip.ariaLabel = stepName(state.step);
-      strip.ariaValueNow = state.step.total ? Math.round((state.step.done / state.step.total) * 100) : 0;
-      drawStrip(strip, state.step, color);
+      bar.ariaLabel = stepName(state.step);
+      bar.ariaValueNow = percent(state.step);
+      bar.firstChild.style.width = `${percent(state.step)}%`;
     }
   }
 
   function drawSettings() {
     const { kind, name, memory, note } = state.device ?? {};
-    const size = memory ? ` (${number(memory / 1024)} GB)` : "";
+    const size = memory ? ` (${number(memory / 1024)}\u00a0GB)` : "";
     const again = el("button", { className: "plain", textContent: "Coba GPU lagi", onclick: change("gpu") });
     const text = !kind
       ? "Memeriksa GPU…"
@@ -218,7 +197,7 @@ async function listPage() {
     const key = `${item.state} ${current} ${item.error}`;
     if (key === known.key) return known.node;
     known.key = key;
-    const out = el("button", { className: "plain", textContent: "Keluarkan", onclick: change("remove", { ids: [item.id] }) });
+    const out = el("button", { className: "plain faint", textContent: "Keluarkan", onclick: change("remove", { ids: [item.id] }) });
     if (item.state === "done")
       known.says.replaceChildren(
         el("span", { className: "quiet", textContent: length(item.seconds) }),
@@ -250,7 +229,7 @@ async function listPage() {
       shown += !node.hidden;
     }
     nothing.hidden = shown > 0;
-    below.hidden = !items.length;
+    settings.hidden = below.hidden = !items.length;
     results.hidden = !count.done;
 
     const ids = items.filter((item) => item.state === view.filter).map((item) => item.id);
@@ -263,6 +242,7 @@ async function listPage() {
     }[view.filter];
     bulk.hidden = !text;
     bulk.textContent = text;
+    bulk.classList.toggle("faint", view.filter !== "failed");
     bulk.onclick = () => {
       const path = action();
       if (path) change(path, { ids })();
@@ -293,14 +273,11 @@ async function listPage() {
   page.className = "";
   page.replaceChildren(el("header", {}, el("h1", { textContent: "Transkrip Video" }), device), sources, settings, now, below);
   await insist(() => show(state));
-  const resize = new ResizeObserver(() => drawNow());
-  resize.observe(now);
 
   while (mine === visit) {
     await sleep(state.running || !state.device ? 1000 : 3000);
     if (mine === visit && !document.hidden) await insist(async () => show(await api("state")));
   }
-  resize.disconnect();
 }
 
 // One transcript
