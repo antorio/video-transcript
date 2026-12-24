@@ -151,8 +151,8 @@ async function listPage() {
     const text = !kind
       ? "Memeriksa GPU…"
       : kind === "cuda"
-        ? `Memakai GPU ${name}${size}`
-        : `${note || "Tidak ada GPU NVIDIA."} Transkrip dikerjakan prosesor, jadi lebih lama.`;
+        ? `${name}${size}`
+        : `${name}. ${note || "Tidak ada GPU NVIDIA."}`;
     if (device.dataset.text !== text + state.running) {
       device.dataset.text = text + state.running;
       device.replaceChildren(text, ...(note && !state.running ? [" ", again] : []));
