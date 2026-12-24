@@ -71,3 +71,7 @@ uv run ruff check . && uv run ruff format --check .
 ```
 
 On a Mac, `uv sync` does not work (see `pyproject.toml`); install `av fastapi httpx numpy uvicorn pytest ruff` instead. `python -m tests.demo <empty folder>` runs the page with made-up videos and transcripts. GitHub Actions runs `start.bat`, `start.sh` and Whisper tiny on Windows and Linux.
+
+## License
+
+[MIT](LICENSE)
