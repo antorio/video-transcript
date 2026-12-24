@@ -1,0 +1,481 @@
+:root {
+  --ink: #17211f;
+  --quiet: #5a6764;
+  --line: #d8dfdd;
+  --edge: #9aa8a5;
+  --paper: #fff;
+  --wash: #f1f5f4;
+  --accent: #00695c;
+  --accent-dark: #004f45;
+  --accent-wash: #dff0ec;
+  --speech: #b4c4c0;
+  --wrong: #a8321f;
+  color-scheme: light;
+  scrollbar-gutter: stable;
+  font:
+    16px/1.5 "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 1.25rem;
+}
+a {
+  color: var(--accent);
+}
+.quiet {
+  color: var(--quiet);
+}
+.wrong {
+  color: var(--wrong);
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+}
+button,
+.button {
+  padding: 7px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+button:hover,
+.button:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.main {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+button.main:hover {
+  background: var(--accent-dark);
+}
+/* A button that is no more than a word in a line of text. */
+button.plain {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 3px solid #1d8fe0;
+  outline-offset: 2px;
+}
+input:not([type="checkbox"], [type="file"]),
+select {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  background: var(--paper);
+}
+select {
+  padding-right: 8px;
+}
+input[type="checkbox"] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+/* Where the videos come from */
+.sources {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 24px;
+}
+button.source {
+  display: grid;
+  align-content: start;
+  padding: 14px 16px;
+  font-weight: 400;
+  color: var(--quiet);
+  text-align: left;
+  white-space: normal;
+}
+.source strong {
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: 200px 260px 1fr;
+  gap: 8px 12px;
+  margin-top: 20px;
+}
+.settings label > span {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* The video that is worked on */
+.now {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 24px;
+  align-items: center;
+  margin-top: 28px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--wash);
+  font-variant-numeric: tabular-nums;
+}
+.now > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.current {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.strip {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 36px;
+  border-block: 1px solid var(--line);
+  background: var(--paper);
+}
+
+/* The list */
+.list {
+  margin-top: 32px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.head input[type="search"] {
+  flex: 1 1 200px;
+  width: auto;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tabs button {
+  padding: 7px 12px;
+  border-color: transparent;
+  font-weight: 400;
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--accent-wash);
+  font-weight: 600;
+}
+.tabs span {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.list > .plain {
+  margin-top: 12px;
+}
+.videos {
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.videos li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 4px 24px;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  /* Thousands of rows: only those in view are laid out. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 60px;
+}
+.videos li > :first-child {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.name {
+  font-weight: 600;
+}
+.says {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: flex-end;
+  max-width: 520px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.says > :is(button, a) {
+  flex: none;
+}
+.nothing {
+  padding: 20px 0;
+}
+
+/* One transcript */
+.back {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+.files {
+  margin: 8px 0 24px;
+}
+.reading {
+  display: grid;
+  gap: 32px;
+}
+.with-video .reading {
+  grid-template-columns: minmax(0, 1fr) 380px;
+}
+.script {
+  max-width: 720px;
+}
+aside:empty {
+  display: none;
+}
+aside {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+video {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  border-radius: 6px;
+  background: #000;
+}
+/* The text lines up with the rest of the page; the color of the line that plays reaches a little further out. */
+.row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0 16px;
+  margin: 0 -12px;
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+.row.playing {
+  background: var(--accent-wash);
+}
+.row p {
+  overflow-wrap: anywhere;
+}
+.time {
+  justify-self: start;
+  align-self: start;
+  font-variant-numeric: tabular-nums;
+}
+button.time {
+  text-decoration: none;
+}
+button.time:hover {
+  text-decoration: underline;
+}
+
+/* Google Drive */
+dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(720px, calc(100vh - 48px));
+  padding: 24px;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+}
+/* The window itself gets the focus when nothing in it can. */
+dialog:focus-visible {
+  outline: none;
+}
+dialog::backdrop {
+  background: rgb(15 30 27 / 0.5);
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+dialog ol {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 20px;
+}
+dialog input[type="file"] {
+  display: block;
+  max-width: 100%;
+  margin-top: 6px;
+}
+dialog footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+dialog footer > span {
+  margin-right: auto;
+}
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+nav {
+  overflow-wrap: anywhere;
+}
+nav button.plain {
+  white-space: normal;
+}
+.files-list {
+  flex: 1 1 360px;
+  min-height: 120px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border-block: 1px solid var(--line);
+  list-style: none;
+}
+.files-list li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 4px;
+  overflow-wrap: anywhere;
+}
+.files-list li + li {
+  border-top: 1px solid var(--line);
+}
+.files-list label {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+.files-list li > .quiet {
+  flex: none;
+}
+button.folder {
+  flex: 1;
+  text-align: left;
+  white-space: normal;
+}
+
+#notice {
+  position: fixed;
+  inset: auto 16px 24px;
+  z-index: 3;
+  width: fit-content;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+}
+
+@media (max-width: 860px) {
+  .settings {
+    grid-template-columns: 1fr 1fr;
+  }
+  .settings label:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .with-video .reading {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .with-video aside {
+    top: 0;
+    z-index: 1;
+    order: -1;
+    padding: 8px 0;
+    background: var(--paper);
+  }
+  video {
+    max-height: 34vh;
+  }
+}
+@media (max-width: 600px) {
+  main {
+    padding: 24px 16px 48px;
+  }
+  .sources,
+  .settings,
+  .videos li {
+    grid-template-columns: 1fr;
+  }
+  .says {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

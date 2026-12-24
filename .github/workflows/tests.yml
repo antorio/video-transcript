@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: 1
+      VIDEO_TRANSCRIPT_BROWSER: 0
+    steps:
+      - uses: actions/checkout@v5
+
+      # As on a computer where it is opened for the first time.
+      - name: start.bat installs and opens the app
+        shell: pwsh
+        run: |
+          Start-Process cmd -ArgumentList '/c', 'start.bat > start.log 2>&1'
+          foreach ($i in 1..120) {
+            Start-Sleep 3
+            try { $state = Invoke-RestMethod http://127.0.0.1:8420/api/state } catch { continue }
+            if ($state.device -or $state.reason) { break }
+          }
+          Get-Content start.log
+          $state | ConvertTo-Json -Depth 5
+          if ($state.device.kind -ne 'cpu') { throw 'The app did not start on the processor.' }
+          Stop-Process -Name python
+
+      - name: The NVIDIA library is found
+        shell: pwsh
+        run: |
+          .tools\uv.exe sync --frozen --extra gpu
+          .venv\Scripts\python.exe -c "import ctypes; from video_transcript.engine import find_libraries; find_libraries(); print(ctypes.WinDLL('cublas64_12.dll'))"
+
+      - name: Tests, with Whisper tiny
+        run: .venv\Scripts\python.exe -m pytest -v
+        env:
+          VIDEO_TRANSCRIPT_TEST_MODEL: 1
+
+      - run: .venv\Scripts\ruff.exe check .
+      - run: .venv\Scripts\ruff.exe format --check .

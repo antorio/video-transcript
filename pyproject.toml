@@ -1,0 +1,36 @@
+[project]
+name = "video-transcript"
+version = "1.0.0"
+description = "Transcripts of many videos at once, made with Whisper on your own computer"
+requires-python = "==3.13.*"
+dependencies = [
+  "av==19.1.0",
+  "ctranslate2==4.9.4",
+  "fastapi==0.168.4",
+  "faster-whisper==1.2.1", # engine.py calls into it below its public functions: change it together with tests/test_model.py
+  "httpx==0.29.0",
+  "numpy>=2",
+  "uvicorn==0.58.0",
+]
+
+[project.optional-dependencies]
+gpu = ["nvidia-cublas-cu12==12.9.2.10"] # the last one with a Windows package
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[tool.uv]
+package = false
+# Not macOS: onnxruntime, which finds the speech, no longer has packages for Intel Macs.
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.ruff]
+line-length = 128
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "UP"]
+ignore = ["SIM905"] # the stand-in's sentence is easier to read as a sentence
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["model: downloads Whisper tiny and really runs it (set VIDEO_TRANSCRIPT_TEST_MODEL=1)"]
