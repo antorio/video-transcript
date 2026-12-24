@@ -3,6 +3,7 @@
 python -m tests.demo <an empty folder>
 
 "Pilih folder" and "Pilih file" add made-up videos instead of opening a window, and the transcripts are made up as well.
+With "cpu" behind it there is a GPU that does not work, and with "server" there is no screen, as on a Linux server.
 """
 
 import sys
@@ -65,7 +66,8 @@ def main(home: Path, *flags: str) -> None:
     work = Work(home, SlowEngine(processor if "cpu" in flags else None), Drive(home / "data", google.client()), loud_parts)
     work.start()
     chosen = {"folder": [videos], "files": [videos / NAMES[-1]]}
-    uvicorn.run(create(work, PORT, chosen.get, print), host="127.0.0.1", port=PORT, log_level="warning")
+    window = (None, None) if "server" in flags else (chosen.get, print)
+    uvicorn.run(create(work, PORT, *window), host="127.0.0.1", port=PORT, log_level="warning")
 
 
 if __name__ == "__main__":

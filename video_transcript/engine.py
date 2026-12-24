@@ -4,11 +4,14 @@ faster-whisper's own batch mode is not used: it drops the text behind the last t
 piece again. What is good enough is decided as in Whisper itself.
 """
 
+import contextlib
+import ctypes
 import hashlib
 import os
 import platform
 import subprocess
 import sys
+import sysconfig
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -141,17 +144,26 @@ def processor() -> str:
 
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as key:
             return " ".join(winreg.QueryValueEx(key, "ProcessorNameString")[0].split())
+    if sys.platform == "linux":
+        for line in Path("/proc/cpuinfo").read_text(errors="replace").splitlines():
+            if line.startswith("model name"):
+                return " ".join(line.partition(":")[2].split())
     return platform.processor() or platform.machine()
 
 
 def find_libraries() -> None:
-    """Lets Windows find the NVIDIA libraries that were installed as Python packages."""
-    if sys.platform != "win32":
-        return
-    for folder in Path(sys.prefix, "Lib", "site-packages", "nvidia").glob("*/bin"):
-        os.add_dll_directory(str(folder))
-        # The engine loads them by name only when it first needs them, and then looks here.
-        os.environ["PATH"] = f"{folder}{os.pathsep}{os.environ['PATH']}"
+    """Lets the engine find the NVIDIA libraries that were installed as Python packages."""
+    nvidia = Path(sysconfig.get_path("platlib"), "nvidia")
+    if sys.platform == "win32":
+        for folder in nvidia.glob("*/bin"):
+            os.add_dll_directory(str(folder))
+            # The engine loads them by name only when it first needs them, and then looks here.
+            os.environ["PATH"] = f"{folder}{os.pathsep}{os.environ['PATH']}"
+    elif sys.platform == "linux":
+        # Here it gets the one with that name that is open already. The second needs the first.
+        for name in ("libcublasLt.so.12", "libcublas.so.12"):
+            with contextlib.suppress(OSError):  # not installed without an NVIDIA card
+                ctypes.CDLL(str(nvidia / "cublas" / "lib" / name), ctypes.RTLD_GLOBAL)
 
 
 def is_out_of_memory(error: Exception) -> bool:
@@ -173,9 +185,12 @@ class Engine:
         try:
             import ctranslate2
         except (ImportError, OSError) as error:
+            missing = (
+                "Pasang Microsoft Visual C++ Redistributable dari https://aka.ms/vs/17/release/vc_redist.x64.exe, "
+                "lalu buka app ini lagi. "
+            )
             raise Halt(
-                "Mesin transkripnya tidak bisa dibuka. Pasang Microsoft Visual C++ Redistributable dari "
-                f"https://aka.ms/vs/17/release/vc_redist.x64.exe, lalu buka app ini lagi. ({error})"
+                f"Mesin transkripnya tidak bisa dibuka. {missing if sys.platform == 'win32' else ''}({error})"
             ) from error
         if os.environ.get("VIDEO_TRANSCRIPT_DEVICE") == "cpu":
             self.use_processor("")

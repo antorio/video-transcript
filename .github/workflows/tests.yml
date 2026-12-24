@@ -46,3 +46,41 @@ jobs:
 
       - run: .venv\Scripts\ruff.exe check .
       - run: .venv\Scripts\ruff.exe format --check .
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v5
+
+      # As on a server where it is opened for the first time.
+      - name: start.sh installs and opens the app
+        run: |
+          ./start.sh > start.log 2>&1 &
+          app=$!
+          for i in $(seq 120); do
+            sleep 3
+            kill -0 $app || break
+            state=$(curl -fsS -m 3 http://127.0.0.1:8420/api/state) || continue
+            if jq -e '.device or .reason' <<< "$state" > /dev/null; then break; fi
+          done
+          cat start.log
+          jq . <<< "$state"
+          jq -e '.device.kind == "cpu" and .screen == false' <<< "$state"
+          grep 'ssh -L 8420' start.log
+          pkill -f 'python -m video_transcript'
+
+      # By its name only, as the engine asks for it.
+      - name: The NVIDIA library is found
+        run: |
+          .tools/uv sync --frozen --extra gpu
+          .venv/bin/python -c "import ctypes; from video_transcript.engine import find_libraries; find_libraries(); print(ctypes.CDLL('libcublas.so.12'))"
+
+      - name: Tests, with Whisper tiny
+        run: .venv/bin/python -m pytest -v
+        env:
+          VIDEO_TRANSCRIPT_TEST_MODEL: 1
+
+      - run: shellcheck start.sh scripts/get-uv.sh

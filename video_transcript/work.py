@@ -4,6 +4,7 @@ The list is saved. After the app was closed or the computer restarted, it goes o
 starts the video it was in the middle of again.
 """
 
+import contextlib
 import ctypes
 import hashlib
 import os
@@ -28,7 +29,7 @@ class Cancelled(Exception):
     pass
 
 
-def natural(path: Path) -> list:
+def natural(path: Path | str) -> list:
     """Sorts "Bagian 2" before "Bagian 10"."""
     return [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in re.split(r"(\d+)", str(path).lower()) if p]
 
@@ -40,6 +41,30 @@ def scan(folder: Path) -> list[Path]:
         folders[:] = [f for f in folders if not f.startswith((".", "$"))]
         found += [Path(place, f) for f in files if Path(f).suffix.lower() in audio.KINDS and not f.startswith("._")]
     return sorted(found, key=natural)
+
+
+def look(folder: Path) -> dict:
+    """What is right inside a folder, to choose from on the page, and the way there from the top."""
+    folders, videos = [], []
+    try:
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                about = {"id": entry.path, "name": entry.name}
+                if entry.name.startswith((".", "$")):
+                    continue
+                with contextlib.suppress(OSError):  # a link to nowhere
+                    if entry.is_dir():
+                        folders.append(about)
+                    elif Path(entry.name).suffix.lower() in audio.KINDS:
+                        videos.append({**about, "size": entry.stat().st_size})
+    except PermissionError:
+        raise Problem("Folder ini tidak boleh dibuka oleh akun ini.") from None
+    except OSError:
+        raise Problem("Folder ini tidak ada lagi.") from None
+    for found in (folders, videos):
+        found.sort(key=lambda entry: natural(entry["name"]))
+    way = [*reversed(folder.parents), folder][1:]
+    return {"folders": folders, "videos": videos, "place": [{"id": str(p), "name": p.name} for p in way]}
 
 
 def stay_awake(on: bool) -> None:
@@ -131,6 +156,9 @@ class Work:
         return {"added": added, "known": len(new) - added}
 
     def add_files(self, paths: list[Path], root: Path | None = None) -> dict:
+        return self.add(self.described(paths, root))
+
+    def described(self, paths: list[Path], root: Path | None = None) -> list[dict]:
         new = []
         for path in paths:
             try:
@@ -146,13 +174,20 @@ class Work:
             new.append(
                 {"from": "file", "path": str(path), "name": path.stem, "folder": folder, "size": size, "changed": changed}
             )
-        return self.add(new)
+        return new
 
     def add_folder(self, folder: Path) -> dict:
         found = scan(folder)
         if not found:
             raise Problem(f'Tidak ada video di folder "{folder.name or folder}".')
         return self.add_files(found, folder)
+
+    def add_chosen(self, folders: list[Path], videos: list[Path]) -> dict:
+        """What was ticked on the page: whole folders, and videos on their own."""
+        new = [video for folder in folders for video in self.described(scan(folder), folder)] + self.described(videos)
+        if not new:
+            raise Problem("Tidak ada video di pilihan itu.")
+        return self.add(new)
 
     def add_drive(self, found: list[tuple[str, dict]]) -> dict:
         if not found:

@@ -10,7 +10,9 @@ import json
 import os
 import re
 import time
+import zipfile
 from pathlib import Path
+from typing import BinaryIO
 
 from .exports import FORMATS, export
 
@@ -71,6 +73,13 @@ class Store:
         for kind in FORMATS:
             write(self.results / f"{item['out']}.{kind}", export(kind, transcript["rows"]))
         write(self.data / "transkrip" / f"{item['id']}.json", json.dumps(transcript, ensure_ascii=False))
+
+    def pack(self, file: BinaryIO) -> None:
+        """All results as one ZIP file."""
+        with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as pack:
+            for path in sorted(self.results.rglob("*")):
+                if path.suffix[1:] in FORMATS:
+                    pack.write(path, path.relative_to(self.results))
 
     def read(self, item_id: str) -> dict:
         found = read_json(self.data / "transkrip" / f"{item_id}.json", None)

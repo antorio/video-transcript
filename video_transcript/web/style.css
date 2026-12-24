@@ -581,6 +581,9 @@ button.folder {
   .row {
     grid-template-columns: 1fr;
   }
+  dialog footer > span:not(:empty) {
+    flex-basis: 100%;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {

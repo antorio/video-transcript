@@ -4,6 +4,7 @@ import mimetypes
 import os
 import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 from typing import Literal
@@ -11,15 +12,15 @@ from urllib.parse import quote
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import Halt, Problem, dialog
+from . import Halt, Problem
 from .drive import DRIVES, SHARED
 from .exports import export
 from .store import file_name
-from .work import Work, check
+from .work import Work, check, look
 
 MARK = "x-video-transcript"
 WEB = Path(__file__).parent / "web"
@@ -45,6 +46,11 @@ class Ids(BaseModel):
     ids: list[str] = Field(max_length=100_000)
 
 
+class Paths(BaseModel):
+    folders: list[Path] = []
+    videos: list[Path] = []
+
+
 class Choice(BaseModel):
     folders: list[dict[Literal["id", "name"], str]] = []
     videos: list[str] = []
@@ -59,7 +65,9 @@ def show_folder(path: Path) -> None:
         subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(path)], check=False)
 
 
-def create(work: Work, port: int, ask=dialog.ask, show=show_folder) -> FastAPI:
+def create(work: Work, port: int, ask, show) -> FastAPI:
+    """`ask` opens the computer's own window to choose in, and `show` a folder. Both are None where that cannot be:
+    the page then shows the folders itself, and gives the results as a download."""
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     api.add_middleware(Guard, port=port)
     drive, window = work.drive, threading.Lock()
@@ -88,7 +96,7 @@ def create(work: Work, port: int, ask=dialog.ask, show=show_folder) -> FastAPI:
 
     @api.get("/api/state")
     def state():
-        return work.state()
+        return {**work.state(), "picker": ask is not None, "screen": show is not None}
 
     @api.get("/api/items")
     def items():
@@ -107,40 +115,60 @@ def create(work: Work, port: int, ask=dialog.ask, show=show_folder) -> FastAPI:
             return {"added": 0, "known": 0}
         return work.add_folder(chosen[0]) if kind == "folder" else work.add_files(chosen)
 
+    @api.get("/api/look")
+    def inside(folder: Path | None = None):
+        return look(folder or Path.home())
+
+    @api.post("/api/add")
+    def add_chosen(chosen: Paths):
+        return work.add_chosen(chosen.folders, chosen.videos)
+
     @api.post("/api/start")
     def start():
         work.go()
-        return work.state()
+        return state()
 
     @api.post("/api/pause")
     def pause():
         work.pause()
-        return work.state()
+        return state()
 
     @api.post("/api/remove")
     def remove(chosen: Ids):
         work.remove(chosen.ids)
-        return work.state()
+        return state()
 
     @api.post("/api/retry")
     def retry(chosen: Ids):
         work.retry(chosen.ids)
-        return work.state()
+        return state()
 
     @api.post("/api/settings")
     def settings(new: dict):
         work.change(check(new))
-        return work.state()
+        return state()
 
     @api.post("/api/gpu")
     def gpu():
         work.gpu_again()
-        return work.state()
+        return state()
 
     @api.post("/api/results")
     def results():
         show(work.store.results)
         return {}
+
+    @api.get("/api/results.zip")
+    def packed():
+        def pieces():
+            with tempfile.TemporaryFile() as file:
+                work.store.pack(file)
+                file.seek(0)
+                while piece := file.read(1 << 18):
+                    yield piece
+
+        headers = {"Content-Disposition": 'attachment; filename="Transkrip Video.zip"'}
+        return StreamingResponse(pieces(), headers=headers, media_type="application/zip")
 
     # One transcript
 
@@ -196,7 +224,7 @@ def create(work: Work, port: int, ask=dialog.ask, show=show_folder) -> FastAPI:
         return drive.state()
 
     @api.get("/api/drive/look")
-    def look(folder: str = "root"):
+    def look_drive(folder: str = "root"):
         if folder not in (SHARED, DRIVES) and not folder.replace("-", "").replace("_", "").isalnum():
             raise KeyError(folder)
         return drive.look(folder)

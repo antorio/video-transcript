@@ -32,7 +32,7 @@ def decode(path: Path, progress=lambda done, total: None) -> np.ndarray:
     except FileNotFoundError:
         raise Problem("File-nya tidak ditemukan. Mungkin sudah dipindah, atau disk-nya belum tersambung.") from None
     except PermissionError:
-        raise Problem("File-nya tidak boleh dibaca oleh akun Windows ini.") from None
+        raise Problem("File-nya tidak boleh dibaca oleh akun ini.") from None
     except av.error.FFmpegError:
         raise Problem("File-nya rusak, belum selesai disalin, atau formatnya tidak dikenal.") from None
     with container:

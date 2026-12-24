@@ -1,3 +1,4 @@
+import { computerDialog } from "./choose.js";
 import { driveDialog } from "./drive.js";
 import { api, attempt, clock, confirmRemoval, el, explain, length, number, say, sleep } from "./common.js";
 
@@ -62,6 +63,7 @@ async function listPage() {
 
   const pick = (kind) =>
     attempt(async (event) => {
+      if (!state.picker) return computerDialog(kind === "folder" ? "Pilih folder" : "Pilih file", told);
       const button = event.currentTarget;
       button.disabled = true;
       say("Pilih di jendela yang baru terbuka.", true);
@@ -177,7 +179,9 @@ async function listPage() {
     tabs.append(button);
   }
   const bulk = el("button", { className: "plain" });
-  const results = el("button", { textContent: "Buka folder hasil", onclick: attempt(() => api("results", {})) });
+  const results = state.screen
+    ? el("button", { textContent: "Buka folder hasil", onclick: attempt(() => api("results", {})) })
+    : el("a", { className: "button", href: "api/results.zip", download: "", textContent: "Unduh semua hasil" });
   const list = el("ul", { className: "videos" });
   const nothing = el("p", { className: "quiet nothing", textContent: "Tidak ada video yang cocok." });
   const below = el("section", { className: "list" }, el("div", { className: "head" }, tabs, search, results), bulk, list, nothing);

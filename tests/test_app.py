@@ -1,6 +1,9 @@
 """The list, Google Drive and the page's API together, with stand-ins for Whisper and Google."""
 
+import io
 import time
+import zipfile
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -302,6 +305,33 @@ def test_from_picking_to_reading(page):
     assert page.shown == [page.work.store.results]
     page.post("/api/remove", json={"ids": [items[0]["id"]]})
     assert page.get(address).status_code == 404
+
+
+def test_a_server_without_a_screen(make, videos):
+    work = make()
+    client = TestClient(create(work, 8420, None, None), base_url="http://127.0.0.1:8420")
+    client.headers["X-Video-Transcript"] = "1"
+    state = client.get("/api/state").json()
+    assert (state["picker"], state["screen"]) == (False, False)
+    assert client.get("/api/look").json()["place"][-1]["id"] == str(Path.home())
+
+    (videos / "catatan.txt").touch()
+    (videos / ".cache").mkdir()
+    found = client.get("/api/look", params={"folder": str(videos)}).json()
+    assert [folder["name"] for folder in found["folders"]] == ["Hari 2"]
+    assert [video["name"] for video in found["videos"]] == ["Bagian 1.mp4", "Bagian 2.mp4"]
+    assert found["videos"][0]["size"] > 0 and found["place"][-1] == {"id": str(videos), "name": "Liputan"}
+    assert "tidak ada lagi" in client.get("/api/look", params={"folder": str(videos / "x")}).json()["detail"]
+
+    chosen = {"folders": [found["folders"][0]["id"]], "videos": [found["videos"][0]["id"]]}
+    assert client.post("/api/add", json=chosen).json() == {"added": 2, "known": 0}
+    assert client.post("/api/add", json={}).status_code == 409
+    work.start()
+    client.post("/api/start")
+    until(lambda: states(work) == ["done"] * 2)
+    with zipfile.ZipFile(io.BytesIO(client.get("/api/results.zip").content)) as pack:
+        assert {name for name in pack.namelist() if name.endswith(".srt")} == {"Bagian 1.srt", "Hari 2/Bagian 1.srt"}
+        assert len(pack.namelist()) == 6 and pack.read("Bagian 1.txt")
 
 
 def test_drive_through_the_page(page):

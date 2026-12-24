@@ -1,15 +1,18 @@
 # Video Transcript
 
-Transcripts of many videos at once, made with Whisper on your own Windows computer: choose a folder, files or videos from Google Drive on a page in the browser, and each video becomes a TXT, SRT and VTT file. An NVIDIA GPU is used when there is one that works, and otherwise the processor.
+Transcripts of many videos at once, made with Whisper on your own Windows or Linux computer: choose a folder, files or videos from Google Drive on a page in the browser, and each video becomes a TXT, SRT and VTT file. An NVIDIA GPU is used when there is one that works, and otherwise the processor.
 
 ## Run it
 
-Copy this folder to the computer and double-click **`start.bat`**. The page opens in the browser at `http://127.0.0.1:8420`. Keep the black window open while there is work.
+Copy this folder to the computer, and start it. The page opens in the browser at `http://127.0.0.1:8420`. Keep the window it was started in open while there is work.
+
+- **Windows:** double-click **`start.bat`**.
+- **Linux:** run **`bash start.sh`** in this folder. It needs a 64-bit Intel or AMD processor, and Ubuntu 20.04, Debian 10 or something newer. For a computer without a screen, see [On a Linux server](#on-a-linux-server).
 
 - The first start installs Python and the packages into this folder (`.tools`, `.venv`), and the first video downloads the model. With an NVIDIA card that is about 4 GB in all.
 - Everything stays inside this folder. To remove the app, delete it.
 - Closing the app or restarting the computer loses nothing: the next start goes on with the list, and only the video it was in the middle of starts again.
-- Windows does not go to sleep while there is work.
+- Windows does not go to sleep while there is work. On Linux, turn off the automatic suspend yourself.
 
 | Model | Download | |
 | --- | --- | --- |
@@ -19,9 +22,23 @@ Copy this folder to the computer and double-click **`start.bat`**. The page open
 
 AMD cards are not used; the app then runs on the processor.
 
+## On a Linux server
+
+This is also the way on a rented GPU. The app only listens to the server itself, so the page comes to your own computer through SSH:
+
+1. On the server, start `tmux`, and in it `bash start.sh`. With `tmux` the work goes on when the connection breaks.
+2. On your own computer, run `ssh -L 8420:127.0.0.1:8420 <user>@<server>`, with the `-p` and `-i` you connect with. The number must be 8420 on both sides.
+3. Open `http://127.0.0.1:8420` on your own computer.
+
+On RunPod, take the command under *SSH over exposed TCP*: the basic one goes through their proxy, which cannot do everything SSH can. Keep this folder on a disk that stays when the server is stopped, on RunPod in `/workspace`.
+
+*Pilih folder* and *Pilih file* show the folders of the server. To get videos there, copy them with `scp` or `rsync`, or choose them from Google Drive. *Unduh semua hasil* gives all transcripts as one ZIP file.
+
+Do not open the port to the internet: the page has no password, and refuses to work through any other address.
+
 ## Google Drive
 
-The easy way: install **Google Drive for desktop**. Drive is then a disk of the computer, and *Pilih folder* can open it.
+The easy way, on Windows: install **Google Drive for desktop**. Drive is then a disk of the computer, and *Pilih folder* can open it.
 
 To connect the app itself, Google wants an OAuth client of your own. Once, in [Google Cloud](https://console.cloud.google.com):
 
@@ -53,4 +70,4 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check .
 ```
 
-On a Mac, `uv sync` does not work (see `pyproject.toml`); install `av fastapi httpx numpy uvicorn pytest ruff` instead. `python -m tests.demo <empty folder>` runs the page with made-up videos and transcripts. GitHub Actions runs `start.bat` and Whisper tiny on Windows.
+On a Mac, `uv sync` does not work (see `pyproject.toml`); install `av fastapi httpx numpy uvicorn pytest ruff` instead. `python -m tests.demo <empty folder>` runs the page with made-up videos and transcripts. GitHub Actions runs `start.bat`, `start.sh` and Whisper tiny on Windows and Linux.
