@@ -47,8 +47,10 @@ def has_screen() -> bool:
     return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) and shutil.which("xdg-open") is not None
 
 
-def welcome(port: int, screen: bool) -> str:
+def welcome(port: int, screen: bool, public: bool) -> str:
     address = f"http://127.0.0.1:{port}"
+    if public:
+        return "\n  Transkrip Video/Audio sudah berjalan.\n"
     if screen:
         return f"\n  Transkrip Video/Audio terbuka di {address}\n  Biarkan jendela ini terbuka selama transkrip berjalan.\n"
     return (
@@ -60,26 +62,30 @@ def welcome(port: int, screen: bool) -> str:
 
 
 def main() -> None:
-    screen = has_screen()
+    key, mounted = os.environ.get("VIDEO_TRANSCRIPT_KEY", ""), os.environ.get("VIDEO_TRANSCRIPT_DRIVE")
+    screen = has_screen() and not key
     port = next((p for p in PORTS if not free(p) and ours(p)), None)
     if port:
         if screen:
             print("Transkrip Video/Audio sudah berjalan, jadi halamannya saja yang dibuka.")
             webbrowser.open(f"http://127.0.0.1:{port}")
         else:
-            print(welcome(port, screen))
+            print(welcome(port, screen, bool(key)))
         return
     port = next((p for p in PORTS if free(p)), None)
     if port is None:
         raise SystemExit("Port 8420 sampai 8429 sedang dipakai program lain.")
     home = Path(os.environ.get("VIDEO_TRANSCRIPT_HOME", Path(__file__).parents[1]))
-    work = Work(home, Engine(home / "data"), Drive(home / "data"))
+    # The models are large, so they can be somewhere else than the results.
+    engine = Engine(Path(os.environ.get("VIDEO_TRANSCRIPT_MODELS", home / "data")))
+    work = Work(home, engine, Drive(home / "data"))
     # On Linux the page shows the folders itself, also where there is a screen: windows are not the same on every one.
-    app = create(work, port, None if sys.platform == "linux" else dialog.ask, show_folder if screen else None)
+    ask = None if sys.platform == "linux" else dialog.ask
+    app = create(work, port, ask, show_folder if screen else None, key, Path(mounted) if mounted else None)
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
 
     def opened():
-        print(welcome(port, screen), flush=True)
+        print(welcome(port, screen, bool(key)), flush=True)
         if screen and os.environ.get("VIDEO_TRANSCRIPT_BROWSER") != "0":
             webbrowser.open(f"http://127.0.0.1:{port}")
 

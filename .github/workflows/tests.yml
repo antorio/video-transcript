@@ -83,4 +83,18 @@ jobs:
         env:
           VIDEO_TRANSCRIPT_TEST_MODEL: 1
 
-      - run: shellcheck start.sh scripts/get-uv.sh
+      - run: shellcheck start.sh scripts/*.sh
+
+  colab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: 1
+      # As uv may be set up on Colab, for its own Python.
+      UV_SYSTEM_PYTHON: true
+      UV_PRERELEASE: if-necessary-or-explicit
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo install -d -o "$USER" /content
+      - name: The notebook, from nothing to a transcript
+        run: python -u tests/notebook.py

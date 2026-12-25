@@ -334,6 +334,30 @@ def test_a_server_without_a_screen(make, videos):
         assert len(pack.namelist()) == 6 and pack.read("Bagian 1.txt")
 
 
+def test_a_public_page_needs_the_key(make, videos):
+    work = make()
+    app = create(work, 8420, None, None, key="right-key", mounted=videos)
+    client = TestClient(app, base_url="https://some-words.trycloudflare.com", follow_redirects=False)
+    client.headers["X-Video-Transcript"] = "1"
+    for refused in ("/", "/app.js", "/api/state", "/api/look", "/?key=", "/?key=wrong", "/api/state?key=right-key"):
+        assert client.get(refused).status_code == 403
+    assert client.post("/api/start").status_code == 403
+    client.cookies.set("key", "wrong")
+    assert client.get("/api/state").status_code == 403
+    client.cookies.clear()
+
+    inside = client.get("/?key=right-key")
+    assert (inside.status_code, inside.headers["location"]) == (303, "/")  # the key does not stay in the address
+    assert all(word in inside.headers["set-cookie"] for word in ("HttpOnly", "Secure", "SameSite=lax"))
+    assert "app.js" in client.get("/").text
+    state = client.get("/api/state").json()
+    assert state["mounted"] is True and state["idle"] == 0
+    assert client.get("/api/look").json()["place"][-1]["id"] == str(videos)
+    # Another site can make the browser send the cookie, but not this header.
+    assert client.post("/api/start", headers={"X-Video-Transcript": ""}).status_code == 403
+    assert client.post("/api/start").status_code == 200
+
+
 def test_drive_through_the_page(page):
     assert page.post("/api/drive/connect").status_code == 409
     page.post("/api/drive/client", json=CLIENT)

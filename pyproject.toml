@@ -26,10 +26,14 @@ environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'", "sys_
 
 [tool.ruff]
 line-length = 128
+extend-exclude = ["*.ipynb"] # Colab reads the form comments as they are
 
 [tool.ruff.lint]
 extend-select = ["B", "I", "UP"]
 ignore = ["SIM905"] # the stand-in's sentence is easier to read as a sentence
+
+[tool.ruff.lint.per-file-ignores]
+"tests/notebook.py" = ["S102"] # running the cells is what it is for
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

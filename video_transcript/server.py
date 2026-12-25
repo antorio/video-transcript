@@ -2,17 +2,19 @@
 
 import mimetypes
 import os
+import secrets
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from pathlib import Path
 from typing import Literal
 from urllib.parse import quote
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -27,17 +29,31 @@ WEB = Path(__file__).parent / "web"
 
 
 class Guard:
-    """Keeps other web sites out: they can reach this computer's own addresses through the user's browser."""
+    """Keeps other web sites out: they can reach this computer's own addresses through the user's browser.
 
-    def __init__(self, app, port: int):
-        self.app, self.hosts = app, {f"127.0.0.1:{port}", f"localhost:{port}"}
+    With a key the page may have a public address. It then answers under any name, but only to a browser that came in
+    through the link with the key, which becomes a cookie there.
+    """
+
+    def __init__(self, app, port: int, key: str):
+        self.app, self.key, self.hosts = app, key, {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    def right(self, given: str | None) -> bool:
+        return secrets.compare_digest((given or "").encode(), self.key.encode())
 
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http":
-            headers = dict(scope["headers"])
-            right = headers.get(b"host", b"").decode("latin-1") in self.hosts
+            request = Request(scope)
+            if self.key and request.url.path == "/" and self.right(request.query_params.get("key")):
+                inside = RedirectResponse("/", 303)
+                inside.set_cookie("key", self.key, httponly=True, secure=True, samesite="lax")
+                return await inside(scope, receive, send)
+            if self.key and not self.right(request.cookies.get("key")):
+                text = "Buka lewat link yang lengkap, termasuk kode setelah ?key="
+                return await PlainTextResponse(text, 403)(scope, receive, send)
+            right = self.key or request.headers.get("host") in self.hosts
             # Another site can send a form here, but not with this header.
-            if not right or (scope["method"] != "GET" and headers.get(MARK.encode()) != b"1"):
+            if not right or (scope["method"] != "GET" and request.headers.get(MARK) != "1"):
                 return await PlainTextResponse("Permintaan ditolak.", 403)(scope, receive, send)
         await self.app(scope, receive, send)
 
@@ -65,16 +81,21 @@ def show_folder(path: Path) -> None:
         subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(path)], check=False)
 
 
-def create(work: Work, port: int, ask, show) -> FastAPI:
+def create(work: Work, port: int, ask, show, key: str = "", mounted: Path | None = None) -> FastAPI:
     """`ask` opens the computer's own window to choose in, and `show` a folder. Both are None where that cannot be:
-    the page then shows the folders itself, and gives the results as a download."""
+    the page then shows the folders itself, and gives the results as a download. `key` is for a page with a public
+    address, and `mounted` is where Google Drive is, when it is a folder of this computer."""
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-    api.add_middleware(Guard, port=port)
-    drive, window = work.drive, threading.Lock()
+    api.add_middleware(Guard, port=port, key=key)
+    drive, window, used = work.drive, threading.Lock(), time.monotonic()
 
     @api.middleware("http")
     async def fresh(request: Request, call_next):
+        nonlocal used
         response = await call_next(request)
+        # An open page asks for these two by itself, also when nobody looks at it.
+        if response.status_code < 400 and request.url.path not in ("/api/state", "/api/items"):
+            used = time.monotonic()
         response.headers["Cache-Control"] = "no-store" if request.url.path.startswith("/api/") else "no-cache"
         response.headers[MARK] = "1"
         return response
@@ -96,7 +117,8 @@ def create(work: Work, port: int, ask, show) -> FastAPI:
 
     @api.get("/api/state")
     def state():
-        return {**work.state(), "picker": ask is not None, "screen": show is not None}
+        about = {"picker": ask is not None, "screen": show is not None, "mounted": mounted is not None}
+        return {**work.state(), **about, "idle": round(time.monotonic() - used)}
 
     @api.get("/api/items")
     def items():
@@ -117,7 +139,7 @@ def create(work: Work, port: int, ask, show) -> FastAPI:
 
     @api.get("/api/look")
     def inside(folder: Path | None = None):
-        return look(folder or Path.home())
+        return look(folder or mounted or Path.home())
 
     @api.post("/api/add")
     def add_chosen(chosen: Paths):

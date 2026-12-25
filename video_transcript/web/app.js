@@ -85,7 +85,7 @@ async function listPage() {
     { className: "sources" },
     source("Pilih folder", "Video atau audio, termasuk subfolder", pick("folder")),
     source("Pilih file", "Satu atau beberapa video/audio", pick("files")),
-    source("Google Drive", "Folder, video atau audio dari Drive", () => driveDialog(told)),
+    source("Google Drive", "Folder, video atau audio dari Drive", () => (state.mounted ? computerDialog("Google Drive", told) : driveDialog(told))),
   );
 
   // Settings
