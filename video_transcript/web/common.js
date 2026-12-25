@@ -34,7 +34,7 @@ export function say(text, stay = false) {
 /** After a dialog was closed: what it said last stays readable. */
 export const keepNotice = () => document.body.append(notice);
 export const explain = (error, stay) =>
-  say(error instanceof TypeError ? "App-nya tidak menjawab. Cek apakah jendela Transkrip Video masih terbuka." : error.message, stay);
+  say(error instanceof TypeError ? "App-nya tidak menjawab. Cek apakah jendela Transkrip Video/Audio masih terbuka." : error.message, stay);
 
 /** Runs a click's request and says what went wrong, if anything. */
 export const attempt = (action) => async (event) => {

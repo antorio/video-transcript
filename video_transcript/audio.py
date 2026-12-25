@@ -37,7 +37,7 @@ def decode(path: Path, progress=lambda done, total: None) -> np.ndarray:
         raise Problem("File-nya rusak, belum selesai disalin, atau formatnya tidak dikenal.") from None
     with container:
         if not container.streams.audio:
-            raise Problem("Video ini tidak punya suara.")
+            raise Problem("File ini tidak punya suara.")
         stream = container.streams.audio[0]
         begin = (container.start_time or 0) / av.time_base
         length = container.duration / av.time_base if container.duration else None
@@ -58,7 +58,7 @@ def decode(path: Path, progress=lambda done, total: None) -> np.ndarray:
                 progress(min(at, length), length)
         chunks += [part.to_ndarray().reshape(-1) for part in resampler.resample(None)]
     if not sum(map(len, chunks)):
-        raise Problem("Suara di video ini tidak bisa dibaca.")
+        raise Problem("Suara di file ini tidak bisa dibaca.")
     return np.concatenate(chunks)
 
 

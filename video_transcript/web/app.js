@@ -51,7 +51,7 @@ function stepName({ step, done, total }) {
 
 async function listPage() {
   const mine = visit;
-  document.title = "Transkrip Video";
+  document.title = "Transkrip Video/Audio";
   let state = await insist(() => api("state"));
   let items = [];
   let version = 0;
@@ -76,7 +76,7 @@ async function listPage() {
   async function told({ added, known }) {
     if (!added && !known) return say("");
     const already = known ? `${number(known)} sudah ada di daftar.` : "";
-    say(added ? `${number(added)} video ditambahkan. ${already}` : already);
+    say(added ? `${number(added)} file ditambahkan. ${already}` : already);
     show(await api("state"));
   }
   const source = (name, text, onclick) => el("button", { className: "source", onclick }, el("strong", { textContent: name }), el("span", { textContent: text }));
@@ -84,7 +84,7 @@ async function listPage() {
     "div",
     { className: "sources" },
     source("Pilih folder", "Video atau audio, termasuk subfolder", pick("folder")),
-    source("Pilih file", "Satu atau beberapa video atau audio", pick("files")),
+    source("Pilih file", "Satu atau beberapa video/audio", pick("files")),
     source("Google Drive", "Folder, video atau audio dari Drive", () => driveDialog(told)),
   );
 
@@ -92,7 +92,7 @@ async function listPage() {
 
   const set = (values) => {
     change("settings", values)();
-    if (state.running) say("Berlaku mulai video berikutnya.");
+    if (state.running) say("Berlaku mulai file berikutnya.");
   };
   const select = (options, key) => {
     const node = el("select", { onchange: () => set({ [key]: node.value }) });
@@ -107,7 +107,7 @@ async function listPage() {
   const settings = el(
     "div",
     { className: "settings" },
-    field("Bahasa di video", language),
+    field("Bahasa yang dipakai", language),
     field("Model", model),
     field("Nama dan istilah yang sering disebut", hint),
   );
@@ -130,7 +130,7 @@ async function listPage() {
     go.hidden = state.running || !waiting.length;
     go.textContent = state.paused ? "Resume" : "Start Transcribing";
     stop.hidden = !state.running;
-    const many = `${number(waiting.length)} video`;
+    const many = `${number(waiting.length)} file`;
     const left = state.timeLeft ? `, selesai sekitar ${length(state.timeLeft)} lagi` : "";
     title.textContent = current ? current.name : `${many} siap ditranskrip`;
     title.hidden = !!state.reason && !waiting.length;
@@ -183,7 +183,7 @@ async function listPage() {
     ? el("button", { textContent: "Buka folder hasil", onclick: attempt(() => api("results", {})) })
     : el("a", { className: "button", href: "api/results.zip", download: "", textContent: "Unduh semua hasil" });
   const list = el("ul", { className: "videos" });
-  const nothing = el("p", { className: "quiet nothing", textContent: "Tidak ada video yang cocok." });
+  const nothing = el("p", { className: "quiet nothing", textContent: "Tidak ada file yang cocok." });
   const below = el("section", { className: "list" }, el("div", { className: "head" }, tabs, search, results), bulk, list, nothing);
   const rows = new Map();
 
@@ -237,7 +237,7 @@ async function listPage() {
     results.hidden = !count.done;
 
     const ids = items.filter((item) => item.state === view.filter).map((item) => item.id);
-    const many = `${number(ids.length)} video`;
+    const many = `${number(ids.length)} file`;
     const [text, action] = {
       "": [""],
       waiting: ["Keluarkan semua yang menunggu", () => confirmRemoval(`Keluarkan ${many} yang belum ditranskrip dari daftar?`)],
@@ -275,7 +275,7 @@ async function listPage() {
   }
 
   page.className = "";
-  page.replaceChildren(el("header", {}, el("h1", { textContent: "Transkrip Video" }), device), sources, settings, now, below);
+  page.replaceChildren(el("header", {}, el("h1", { textContent: "Transkrip Video/Audio" }), device), sources, settings, now, below);
   await insist(() => show(state));
 
   while (mine === visit) {
@@ -288,7 +288,7 @@ async function listPage() {
 
 async function readPage(id) {
   const mine = visit;
-  const back = el("a", { className: "back", href: "#", textContent: "Semua video" });
+  const back = el("a", { className: "back", href: "#", textContent: "Semua file" });
   const found = await insist(() => api(`items/${id}`)).catch(() => null);
   if (mine !== visit) return;
   if (!found) {
@@ -296,7 +296,7 @@ async function readPage(id) {
     page.replaceChildren(back, el("p", { textContent: "Transkrip ini tidak ada di daftar." }));
     return;
   }
-  document.title = `${found.name} - Transkrip Video`;
+  document.title = `${found.name} - Transkrip Video/Audio`;
 
   const video = el("video", { controls: true, preload: "metadata" });
   const play = (at) => {
@@ -327,7 +327,7 @@ async function readPage(id) {
     playing = next;
   };
   video.onerror = () => {
-    side.replaceChildren(el("p", { className: "quiet", textContent: "Browser ini tidak bisa memutar format videonya. Transkripnya tetap lengkap." }));
+    side.replaceChildren(el("p", { className: "quiet", textContent: "Browser ini tidak bisa memutar format file-nya. Transkripnya tetap lengkap." }));
     for (const line of lines) line.node.querySelector("button")?.replaceWith(el("span", { className: "quiet time", textContent: clock(line.start) }));
   };
   const side = el("aside", {});

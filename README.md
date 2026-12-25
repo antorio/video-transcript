@@ -1,6 +1,6 @@
 # Video Transcript
 
-Transcripts of many videos at once, made with Whisper on your own Windows or Linux computer: choose a folder, files or videos from Google Drive on a page in the browser, and each video becomes a TXT, SRT and VTT file. An NVIDIA GPU is used when there is one that works, and otherwise the processor.
+Transcripts of many video and audio files at once, made with Whisper on your own Windows or Linux computer: choose a folder, single files or something from Google Drive on a page in the browser, and each one becomes a TXT, SRT and VTT file. An NVIDIA GPU is used when there is one that works, and otherwise the processor.
 
 ![The list of videos, while one of them is being transcribed](docs/list.png)
 

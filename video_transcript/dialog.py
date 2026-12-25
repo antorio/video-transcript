@@ -36,10 +36,10 @@ def main(kind: str) -> None:
     root.attributes("-topmost", True)  # in front of the browser
     root.update()
     if kind == "folder":
-        chosen = [filedialog.askdirectory(parent=root, title="Pilih folder berisi video", mustexist=True)]
+        chosen = [filedialog.askdirectory(parent=root, title="Pilih folder berisi video atau audio", mustexist=True)]
     else:
         types = [("Video dan audio", " ".join(f"*{k}" for k in sorted(KINDS))), ("Semua file", "*")]
-        chosen = filedialog.askopenfilenames(parent=root, title="Pilih video", filetypes=types)
+        chosen = filedialog.askopenfilenames(parent=root, title="Pilih video atau audio", filetypes=types)
     root.destroy()
     print(json.dumps([path for path in chosen if path]))
 

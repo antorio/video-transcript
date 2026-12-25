@@ -50,9 +50,9 @@ def has_screen() -> bool:
 def welcome(port: int, screen: bool) -> str:
     address = f"http://127.0.0.1:{port}"
     if screen:
-        return f"\n  Transkrip Video terbuka di {address}\n  Biarkan jendela ini terbuka selama transkrip berjalan.\n"
+        return f"\n  Transkrip Video/Audio terbuka di {address}\n  Biarkan jendela ini terbuka selama transkrip berjalan.\n"
     return (
-        "\n  Transkrip Video sudah berjalan. Server ini tidak punya layar, jadi buka dari komputer lain:\n\n"
+        "\n  Transkrip Video/Audio sudah berjalan. Server ini tidak punya layar, jadi buka dari komputer lain:\n\n"
         f"    1. Jalankan di komputer itu: ssh -L {port}:127.0.0.1:{port} <user>@<alamat server>\n"
         f"    2. Buka {address} di browser-nya.\n\n"
         "  Biarkan terminal ini terbuka selama transkrip berjalan.\n"
@@ -64,7 +64,7 @@ def main() -> None:
     port = next((p for p in PORTS if not free(p) and ours(p)), None)
     if port:
         if screen:
-            print("Transkrip Video sudah berjalan, jadi halamannya saja yang dibuka.")
+            print("Transkrip Video/Audio sudah berjalan, jadi halamannya saja yang dibuka.")
             webbrowser.open(f"http://127.0.0.1:{port}")
         else:
             print(welcome(port, screen))

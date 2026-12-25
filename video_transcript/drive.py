@@ -204,5 +204,5 @@ class Drive:
             download(address, path, size, progress, self.headers, self.http)
         except httpx.HTTPStatusError as error:
             if error.response.status_code == 404:
-                raise Problem("Video ini tidak ada lagi di Google Drive.") from error
-            raise Problem("Google Drive tidak mengizinkan video ini diunduh.") from error
+                raise Problem("File ini tidak ada lagi di Google Drive.") from error
+            raise Problem("Google Drive tidak mengizinkan file ini diunduh.") from error

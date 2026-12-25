@@ -183,7 +183,7 @@ def create(work: Work, port: int, ask, show) -> FastAPI:
     def media(item_id: str):
         item = work.item(item_id)
         if item["from"] != "file" or not Path(item["path"]).is_file():
-            raise HTTPException(404, "Videonya tidak ada di komputer ini.")
+            raise HTTPException(404, "File-nya tidak ada di komputer ini.")
         return FileResponse(item["path"], media_type=mimetypes.guess_type(item["path"])[0] or "video/mp4")
 
     @api.get("/api/items/{item_id}/{kind}")
@@ -214,7 +214,7 @@ def create(work: Work, port: int, ask, show) -> FastAPI:
         except (Problem, Halt) as reason:
             text = str(reason)
         return HTMLResponse(
-            '<!doctype html><html lang="id"><meta charset="utf-8"><title>Transkrip Video</title>'
+            '<!doctype html><html lang="id"><meta charset="utf-8"><title>Transkrip Video/Audio</title>'
             f'<link rel="stylesheet" href="/style.css"><main><p>{text}</p></main></html>'
         )
 

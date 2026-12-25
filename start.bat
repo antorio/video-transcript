@@ -2,7 +2,7 @@
 rem Double-click to start. The first time it installs everything into this folder, which takes a while.
 setlocal
 cd /d "%~dp0"
-title Transkrip Video
+title Transkrip Video/Audio
 set PYTHONUTF8=1
 set UV_CACHE_DIR=%~dp0.tools\cache
 set UV_PYTHON_INSTALL_DIR=%~dp0.tools\python

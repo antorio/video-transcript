@@ -179,19 +179,19 @@ class Work:
     def add_folder(self, folder: Path) -> dict:
         found = scan(folder)
         if not found:
-            raise Problem(f'Tidak ada video di folder "{folder.name or folder}".')
+            raise Problem(f'Tidak ada video atau audio di folder "{folder.name or folder}".')
         return self.add_files(found, folder)
 
     def add_chosen(self, folders: list[Path], videos: list[Path]) -> dict:
         """What was ticked on the page: whole folders, and videos on their own."""
         new = [video for folder in folders for video in self.described(scan(folder), folder)] + self.described(videos)
         if not new:
-            raise Problem("Tidak ada video di pilihan itu.")
+            raise Problem("Tidak ada video atau audio di pilihan itu.")
         return self.add(new)
 
     def add_drive(self, found: list[tuple[str, dict]]) -> dict:
         if not found:
-            raise Problem("Tidak ada video di pilihan itu.")
+            raise Problem("Tidak ada video atau audio di pilihan itu.")
         return self.add(
             [
                 {

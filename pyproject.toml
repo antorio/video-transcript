@@ -1,7 +1,7 @@
 [project]
 name = "video-transcript"
 version = "1.0.0"
-description = "Transcripts of many videos at once, made with Whisper on your own computer"
+description = "Transcripts of many video and audio files at once, made with Whisper on your own computer"
 requires-python = "==3.13.*"
 dependencies = [
   "av==19.1.0",

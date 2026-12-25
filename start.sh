@@ -12,7 +12,7 @@ if [ "$(uname -sm)" != 'Linux x86_64' ]; then
   echo 'start.sh hanya untuk Linux 64-bit (x86_64).' >&2
   failed
 fi
-if [ -t 1 ]; then printf '\033]0;Transkrip Video\007'; fi
+if [ -t 1 ]; then printf '\033]0;Transkrip Video/Audio\007'; fi
 export PYTHONUTF8=1 UV_CACHE_DIR="$PWD/.tools/cache" UV_PYTHON_INSTALL_DIR="$PWD/.tools/python" UV_PYTHON_PREFERENCE=only-managed
 unset VIRTUAL_ENV PYTHONHOME PYTHONPATH # those of another Python that happens to be active here
 

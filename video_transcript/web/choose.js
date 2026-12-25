@@ -49,7 +49,7 @@ export async function choose(from, told) {
   function count() {
     const parts = [];
     if (folders.size) parts.push(`${number(folders.size)} folder`);
-    if (videos.size) parts.push(`${number(videos.size)} video`);
+    if (videos.size) parts.push(`${number(videos.size)} file`);
     chosen.textContent = parts.length ? `${parts.join(" dan ")} dipilih` : "";
     add.disabled = !parts.length;
   }
@@ -101,7 +101,7 @@ export async function choose(from, told) {
       el("li", {}, el("label", {}, tick(videos, video), el("span", { textContent: video.name })), el("span", { className: "quiet", textContent: size(video.size) })),
     ),
   );
-  if (!list.children.length) list.append(el("li", { className: "quiet", textContent: "Tidak ada folder atau video di sini." }));
+  if (!list.children.length) list.append(el("li", { className: "quiet", textContent: "Tidak ada folder, video atau audio di sini." }));
 }
 
 const size = (bytes) => (bytes >= 1e9 ? `${number(bytes / 1e9, 1)} GB` : `${number(Math.max(1, bytes / 1e6))} MB`);
