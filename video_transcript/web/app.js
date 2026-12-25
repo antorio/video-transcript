@@ -83,9 +83,9 @@ async function listPage() {
   const sources = el(
     "div",
     { className: "sources" },
-    source("Pilih folder", "Semua video, termasuk di subfolder", pick("folder")),
-    source("Pilih file", "Satu atau beberapa video", pick("files")),
-    source("Google Drive", "Folder atau video dari Drive", () => driveDialog(told)),
+    source("Pilih folder", "Video atau audio, termasuk subfolder", pick("folder")),
+    source("Pilih file", "Satu atau beberapa video atau audio", pick("files")),
+    source("Google Drive", "Folder, video atau audio dari Drive", () => driveDialog(told)),
   );
 
   // Settings
