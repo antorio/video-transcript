@@ -1,6 +1,6 @@
 # Video Transcript
 
-Transcripts of many video and audio files at once, made with Whisper on your own Windows or Linux computer: choose a folder, single files or something from Google Drive on a page in the browser, and each one becomes a TXT, SRT and VTT file. An NVIDIA GPU is used when there is one that works, and otherwise the processor.
+Transcripts of many video and audio files at once, made with Whisper on your own Windows or Linux computer, or on Google Colab: choose a folder, single files or something from Google Drive on a page in the browser, and each one becomes a TXT, SRT and VTT file. An NVIDIA GPU is used when there is one that works, and otherwise the processor.
 
 ![The list of videos, while one of them is being transcribed](docs/list.png)
 
@@ -14,6 +14,7 @@ Copy this folder to the computer, and start it. The page opens in the browser at
 
 - **Windows:** double-click **`start.bat`**.
 - **Linux:** run **`bash start.sh`** in this folder. It needs a 64-bit Intel or AMD processor, and Ubuntu 20.04, Debian 10 or something newer. For a computer without a screen, see [On a Linux server](#on-a-linux-server).
+- **Without a computer of your own for it:** see [On Google Colab](#on-google-colab).
 
 - The first start installs Python and the packages into this folder (`.tools`, `.venv`), and the first video downloads the model. With an NVIDIA card that is about 4 GB in all.
 - Everything stays inside this folder. To remove the app, delete it.
@@ -27,6 +28,15 @@ Copy this folder to the computer, and start it. The page opens in the browser at
 | `small` | 0.5 GB | For slow computers |
 
 AMD cards are not used; the app then runs on the processor.
+
+## On Google Colab
+
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/antorio/video-transcript/blob/main/notebooks/video_transcript_colab.ipynb)
+
+The notebook runs the app on a Google GPU, with the videos and sound files in your own Google Drive. Fill in its settings, choose *Runtime → Run all*, and allow access to Drive. The transcripts go to `video-transcript/hasil` in Drive. When a runtime ends early, *Run all* on a new one goes on with the list.
+
+- **With the page** (`OPEN_PAGE` on), for a paid Colab plan: the notebook shows a private link to the page. *Google Drive* shows your Drive there without further setup. Keep the link to yourself: whoever has it can see the folders in your Drive and play the videos in them, as long as the app runs.
+- **Without the page** (`OPEN_PAGE` off), also for the free plan: fill in the name of a folder in Drive as `FOLDER`, and the notebook shows how far it is. On the free plan Colab [does not allow](https://research.google.com/colaboratory/faq.html#disallowed-activities) working through a web page.
 
 ## On a Linux server
 
@@ -64,7 +74,7 @@ The app may only read. Videos are downloaded one at a time and deleted when thei
 
 `engine.py` calls into faster-whisper and CTranslate2 below their public functions, so change their versions only together with `tests/test_model.py`.
 
-The page is for this computer only: the app listens on `127.0.0.1` and refuses requests that come from other web sites.
+The page is for this computer only: the app listens on `127.0.0.1` and refuses requests that come from other web sites. On Colab, `scripts/colab.sh` gives it a public address through a Cloudflare quick tunnel, and the app then only answers browsers that came in through the link with the key.
 
 ## Work on it
 
@@ -76,7 +86,7 @@ uv run pytest
 uv run ruff check . && uv run ruff format --check .
 ```
 
-On a Mac, `uv sync` does not work (see `pyproject.toml`); install `av fastapi httpx numpy uvicorn pytest ruff` instead. `python -m tests.demo <empty folder>` runs the page with made-up videos and transcripts. GitHub Actions runs `start.bat`, `start.sh` and Whisper tiny on Windows and Linux.
+On a Mac, `uv sync` does not work (see `pyproject.toml`); install `av fastapi httpx numpy uvicorn pytest ruff` instead. `python -m tests.demo <empty folder>` runs the page with made-up videos and transcripts. GitHub Actions runs `start.bat`, `start.sh` and Whisper tiny on Windows and Linux, and the cells of the Colab notebook with stand-ins for Drive (`tests/notebook.py`).
 
 ## License
 

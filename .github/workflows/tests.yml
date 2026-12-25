@@ -64,7 +64,8 @@ jobs:
             sleep 3
             kill -0 $app || break
             state=$(curl -fsS -m 3 http://127.0.0.1:8420/api/state) || continue
-            if jq -e '.device or .reason' <<< "$state" > /dev/null; then break; fi
+            # What it says in the terminal comes a second after the page answers.
+            if jq -e '.device or .reason' <<< "$state" > /dev/null && grep -q 'ssh -L' start.log; then break; fi
           done
           cat start.log
           jq . <<< "$state"
