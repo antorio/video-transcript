@@ -18,7 +18,7 @@ from types import ModuleType, SimpleNamespace
 ROOT = Path(__file__).parents[1]
 SPEECH = "https://raw.githubusercontent.com/openai/whisper/v20240930/tests/jfk.flac"
 MY_DRIVE = Path("/content/drive/MyDrive")
-RESULTS = MY_DRIVE / "video-transcript"
+RESULTS = MY_DRIVE / "output-transcript"
 ended = []
 
 
@@ -60,7 +60,7 @@ def main() -> None:
 
     print("\n##### Without the page: a folder becomes transcripts, and the runtime ends by itself")
     here = {}
-    for source in list(cells(OPEN_PAGE=False, FOLDER="Liputan", LANGUAGE="English", **code).values())[:4]:
+    for source in list(cells(OPEN_PAGE=False, INPUT_FOLDER="Liputan", LANGUAGE="English", **code).values())[:4]:
         exec(source, here)
     assert ended
     assert not here["alive"]("app")

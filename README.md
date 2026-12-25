@@ -33,10 +33,10 @@ AMD cards are not used; the app then runs on the processor.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/antorio/video-transcript/blob/main/notebooks/video_transcript_colab.ipynb)
 
-The notebook runs the app on a Google GPU, with the videos and sound files in your own Google Drive. Fill in its settings, choose *Runtime → Run all*, and allow access to Drive. The transcripts go to `video-transcript/hasil` in Drive. When a runtime ends early, *Run all* on a new one goes on with the list.
+The notebook runs the app on a Google GPU, with the videos and sound files in your own Google Drive. Fill in its settings, choose *Runtime → Run all*, and allow access to Drive. The transcripts go to `output-transcript/hasil` in Drive. When a runtime ends early, *Run all* on a new one goes on with the list.
 
 - **With the page** (`OPEN_PAGE` on), for a paid Colab plan: the notebook shows a private link to the page. *Google Drive* shows your Drive there without further setup. Keep the link to yourself: whoever has it can see the folders in your Drive and play the videos in them, as long as the app runs.
-- **Without the page** (`OPEN_PAGE` off), also for the free plan: fill in the name of a folder in Drive as `FOLDER`, and the notebook shows how far it is. On the free plan Colab [does not allow](https://research.google.com/colaboratory/faq.html#disallowed-activities) working through a web page.
+- **Without the page** (`OPEN_PAGE` off), also for the free plan: fill in the name of a folder in Drive as `INPUT_FOLDER`, and the notebook shows how far it is. On the free plan Colab [does not allow](https://research.google.com/colaboratory/faq.html#disallowed-activities) working through a web page.
 
 ## On a Linux server
 
