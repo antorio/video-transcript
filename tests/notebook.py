@@ -27,6 +27,7 @@ def stand_ins() -> None:
     colab.drive = SimpleNamespace(mount=lambda path: print(f"Mounted at {path}"), flush_and_unmount=lambda: None)
     colab.runtime = SimpleNamespace(unassign=lambda: ended.append(True))
     display.clear_output = lambda wait: None
+    display.display, display.HTML = lambda shown: print(shown[:60]), str
     sys.modules |= {"google": ModuleType("google"), "google.colab": colab}
     sys.modules |= {"IPython": ModuleType("IPython"), "IPython.display": display}
 
@@ -60,7 +61,7 @@ def main() -> None:
 
     print("\n##### Without the page: a folder becomes transcripts, and the runtime ends by itself")
     here = {}
-    for source in list(cells(OPEN_PAGE=False, FOLDER="Liputan", LANGUAGE="English", **code).values())[:4]:
+    for source in list(cells(OPEN_PAGE=False, FOLDER="Liputan", LANGUAGE="English", **code).values())[:5]:
         exec(source, here)
     assert ended
     assert not here["alive"]("app")
@@ -90,7 +91,7 @@ def main() -> None:
         print("The public link works, and only with its key.")
     else:
         print("::warning::Cloudflare did not put the link online within 6 minutes, so it was not tried.")
-    exec(page["4"], here)
+    exec(page["5"], here)
     assert not here["alive"]("app")
     assert not here["alive"]("tunnel")
 
