@@ -8,8 +8,6 @@ Transcripts of many videos at once, made with Whisper on your own Windows or Lin
 | --- | --- |
 | ![A window with folders and videos to tick](docs/choose.png) | ![A transcript with times next to its video](docs/reading.png) |
 
-The page is in Indonesian. The videos and texts in these pictures are made up.
-
 ## Run it
 
 Copy this folder to the computer, and start it. The page opens in the browser at `http://127.0.0.1:8420`. Keep the window it was started in open while there is work.
