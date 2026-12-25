@@ -2,6 +2,14 @@
 
 Transcripts of many videos at once, made with Whisper on your own Windows or Linux computer: choose a folder, files or videos from Google Drive on a page in the browser, and each video becomes a TXT, SRT and VTT file. An NVIDIA GPU is used when there is one that works, and otherwise the processor.
 
+![The list of videos, while one of them is being transcribed](docs/list.png)
+
+| Choosing from Google Drive | Reading along with the video |
+| --- | --- |
+| ![A window with folders and videos to tick](docs/choose.png) | ![A transcript with times next to its video](docs/reading.png) |
+
+The page is in Indonesian. The videos and texts in these pictures are made up.
+
 ## Run it
 
 Copy this folder to the computer, and start it. The page opens in the browser at `http://127.0.0.1:8420`. Keep the window it was started in open while there is work.
